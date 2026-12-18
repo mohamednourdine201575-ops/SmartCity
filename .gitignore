@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Local OS and editor files
+.DS_Store
+.idea/
+.vscode/
+
+# Temporary dataset configs created by training scripts
+data_tt100k_temp.yaml
+data_tt100k_next_temp.yaml
+
+# Local datasets, training outputs, model checkpoints, and app database
+datasets/
+runs/
+data/*.db
+*.pt
