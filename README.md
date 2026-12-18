@@ -1,59 +1,99 @@
 # Smart City ITS
 
-A PyQt6 desktop app for detecting traffic signs in images, videos, and live camera feeds. It includes a local SQLite database for accounts and detection history, model controls, and training metrics.
+**A desktop computer vision prototype for traffic sign detection.** Smart City ITS combines a YOLOv8 model with a PyQt6 application for analyzing images, videos, and camera streams.
 
-## Features
+![Smart City ITS model validation dashboard](assets/model-performance-dashboard.png)
 
-- Sign in and register local accounts.
-- Detect traffic signs in a still image, video, or camera stream.
-- Review detections, confidence scores, and class counts.
-- Browse and export detection history.
-- Select model weights and adjust confidence, IoU, and detection limits.
-- View training charts from a YOLO results CSV.
+<p align="center"><sub>Best recorded validation results for the YOLOv8s baseline. Validation metrics are not test-set results.</sub></p>
 
-## Requirements
+## Project overview
 
-- Python 3.10 or newer
-- A camera is optional and only needed for the live camera page.
-- A trained model checkpoint is required to run detections. The default path is `runs/train/tt100k_yolov8/weights/best.pt`.
+The application provides a graphical workflow for running traffic sign detection, reviewing confidence scores, adjusting inference settings, and browsing local detection history. Training utilities and a dataset configuration are included for model development.
 
-Install the Python dependencies and start the app from the project directory:
+### Highlights
+
+- Detect signs in still images, video files, and camera streams.
+- Display labeled bounding boxes and confidence scores.
+- Configure confidence, IoU, and maximum detections.
+- Save and review local detection history.
+- View training curves and summary metrics when a YOLO results CSV is available.
+- Train or fine-tune YOLO models with the included scripts.
+
+## Model validation results
+
+The strongest saved run is a 45-class YOLOv8s model. Its best recorded validation checkpoint was selected at epoch 80 of a 100-epoch run.
+
+| Metric | Validation result |
+| --- | ---: |
+| Precision | 94.1% |
+| Recall | 90.3% |
+| mAP@50 | 95.9% |
+| mAP@50–95 | 75.4% |
+
+The prepared dataset contains 9,738 images across its training, validation, and test splits. **No held-out test evaluation or reproducible deployment latency benchmark is currently recorded.**
+
+## Technology
+
+- Python
+- Ultralytics YOLOv8 and PyTorch
+- OpenCV
+- PyQt6
+- SQLite
+- Matplotlib
+
+## Getting started
+
+Use Python 3.10 or newer. From the project directory, create an environment, install dependencies, and launch the application.
+
+### macOS and Linux
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install -r requirements.txt
 python app.py
 ```
 
-The app creates its SQLite database at `data/app.db` on first launch. It seeds an `admin` account with password `admin123`; change or remove that account before using the app with sensitive data.
+### Windows PowerShell
 
-## Model and training files
-
-Detection is implemented in `utils/detector.py` using Ultralytics YOLO. The image, video, and camera pages use the model path selected on the Model page. The Metrics page reads `runs/train/tt100k_yolov8/results.csv`; if the file is absent, training charts are unavailable.
-
-The current best saved run recorded validation mAP50 of **0.9593** and mAP50-95 of **0.7544** at epoch 80. These are validation results; no held-out test evaluation is included.
-
-The prepared dataset, model checkpoints, training outputs, local SQLite database, screenshots, and course report files are excluded from this repository. To run inference, provide a compatible checkpoint at the default path or select one in the Model page. To train, prepare the dataset under `datasets/` as described by `data_tt100k.yaml`.
-
-To train or fine-tune a model, review `data_tt100k.yaml` and the scripts `train_yolov8.py` and `train_yolov8_next.py`. Training requires the dataset under `datasets/` and a compatible starting checkpoint. Training can use significant disk space and compute resources.
-
-## Project layout
-
-```text
-app.py                 Application entry point
-login_window.py        Sign-in and registration
-main_window.py         Navigation and shared application state
-pages/                 Image, video, camera, history, model, and metrics views
-utils/database.py      SQLite accounts and detection history
-utils/detector.py      YOLO model loading, inference, and worker threads
-utils/helpers.py       Shared Qt and image helpers
-utils/styles.py        Application styles
-assets/                App icons and their source generators
-data_tt100k.yaml       Dataset configuration
-train_yolov8*.py       Training scripts
+```powershell
+py -3 -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python app.py
 ```
 
-## Notes
+The application initializes its local SQLite database on first launch.
 
-- Detection history is shared across accounts.
-- The camera page tries camera indices 0 through 10; it does not enumerate devices.
-- The model information panel lists the 45 TT100K class names. Update it if you use a model trained with different classes.
+## Model weights and dataset
+
+Large files are intentionally not stored in this repository. The prepared dataset, model checkpoints, training outputs, and local database are excluded.
+
+For inference, provide a compatible YOLO checkpoint. The default model path is:
+
+```text
+runs/train/tt100k_yolov8/weights/best.pt
+```
+
+Alternatively, choose a checkpoint in the Model page. To train, prepare the dataset under `datasets/` in the folder structure specified by `data_tt100k.yaml`, then use `train_yolov8.py` or `train_yolov8_next.py`. Training can require substantial compute and storage.
+
+The Metrics page reads `runs/train/tt100k_yolov8/results.csv`. Add the corresponding YOLO results file to enable the in-app training charts.
+
+## Demo account and security
+
+On a fresh local database, the app seeds the demo account **admin / admin123**. This project is a local prototype: its current password storage uses unsalted MD5 and is not suitable for sensitive data or production deployment. Change or remove the seeded account and replace the password storage before using it beyond a controlled demo.
+
+## Project structure
+
+```text
+app.py                  Application entry point
+login_window.py         Sign-in and registration UI
+main_window.py          Main window and page navigation
+pages/                  Image, video, camera, history, model, and metrics pages
+utils/detector.py       YOLO loading, inference, and background workers
+utils/database.py       SQLite account and detection-history operations
+assets/                 Application icons and model dashboard image
+data_tt100k.yaml        45-class dataset configuration
+train_yolov8*.py        Training and fine-tuning scripts
+train_kaggle.ipynb      Kaggle/local training notebook
+```
